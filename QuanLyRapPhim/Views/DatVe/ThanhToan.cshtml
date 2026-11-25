@@ -1,208 +1,363 @@
-﻿@{
+@{
     ViewBag.Title = "Thanh Toán Vé Xem Phim";
-    Layout = null;
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="view_thanhtoan">
-    <div class="table left">
-        <div class="table-header">THÔNG TIN ĐƠN HÀNG</div>
 
-        <div class="table-body">
-            <div class="table-body_tt">
-                <div class="label">Tên phim</div>
-                <div class="value">
-                    @ViewBag.TenPhim
-                </div>
-            </div>
-            <div class="table-body_tt">
-                <div class="label">Phòng chiếu</div>
-                <div class="value">
-                    @ViewBag.TenPhong
-                </div>
-            </div>
-            <div class="table-body_tt">
-                <div class="label">Ghế chọn</div>
-                <div class="value">
-                    @ViewBag.GheChon  
-                </div>
-            </div>
-            <div class="table-body_tt">
-                <div class="label">Giờ chiếu</div>
-                <div class="value">
-                    @ViewBag.GioChieu
-                </div>
-            </div>
-            <div class="table-body_tt">
-                <div class="label">Giá trị đơn hàng</div>
-                <div class="value">
-                    @String.Format("{0:N0}", ViewBag.TongThanhToan) đ
-                </div>
-            </div>
-
-            <div class="table-body_tt">
-                <div class="label">Số tiền thanh toán</div>
-                <div class="value">
-                    @String.Format("{0:N0}", ViewBag.TongThanhToan) đ
-                </div>
-            </div>
+<div class="booking-container">
+    <!-- Thanh tiến trình đặt vé -->
+    <div class="booking-stepper">
+        <div class="step-item completed">
+            <span class="step-num"><i class="bi bi-check-lg"></i></span>
+            <span>Chọn suất chiếu</span>
+        </div>
+        <div class="step-divider done"></div>
+        <div class="step-item completed">
+            <span class="step-num"><i class="bi bi-check-lg"></i></span>
+            <span>Chọn ghế</span>
+        </div>
+        <div class="step-divider done"></div>
+        <div class="step-item completed">
+            <span class="step-num"><i class="bi bi-check-lg"></i></span>
+            <span>Bắp nước</span>
+        </div>
+        <div class="step-divider done"></div>
+        <div class="step-item active">
+            <span class="step-num">4</span>
+            <span>Thanh toán</span>
         </div>
     </div>
 
-    <div class="table right">
-        <div class="table-header">QUÉT MÃ QR ĐỂ THANH TOÁN</div>
+    <div class="row g-4 align-items-start justify-content-center">
+        <!-- Cột trái: Thông tin đơn hàng kiểu vé điện tử -->
+        <div class="col-lg-7">
+            <div class="payment-card">
+                <div class="payment-card-head">
+                    <div>
+                        <span class="pay-eyebrow">ORDER SUMMARY</span>
+                        <h3><i class="bi bi-receipt-cutoff text-danger me-2"></i>Thông Tin Đơn Hàng</h3>
+                    </div>
+                    <span class="status-badge"><i class="bi bi-shield-check"></i> Bảo mật</span>
+                </div>
 
-        <div class="table-body qr">
-            <img src="@ViewBag.QRCode" class="qr-image" alt="QR Thanh toán" />
-            <div class="qr-note">Mở ứng dụng ngân hàng hoặc ví để quét mã</div>
+                <div class="payment-card-body">
+                    <div class="pay-info-row">
+                        <span class="p-label"><i class="bi bi-film"></i> Tên phim</span>
+                        <span class="p-value p-movie">@ViewBag.TenPhim</span>
+                    </div>
+                    <div class="pay-info-row">
+                        <span class="p-label"><i class="bi bi-door-open"></i> Phòng chiếu</span>
+                        <span class="p-value">@ViewBag.TenPhong</span>
+                    </div>
+                    <div class="pay-info-row">
+                        <span class="p-label"><i class="bi bi-clock"></i> Giờ chiếu</span>
+                        <span class="p-value">@ViewBag.GioChieu</span>
+                    </div>
+                    <div class="pay-info-row">
+                        <span class="p-label"><i class="bi bi-grid-3x3-gap"></i> Ghế chọn</span>
+                        <span class="p-value p-seats">@ViewBag.GheChon</span>
+                    </div>
+                    <div class="pay-info-row" id="rowDoAn" style="display:none;">
+                        <span class="p-label"><i class="bi bi-cup-straw"></i> Bắp nước</span>
+                        <span class="p-value" id="txtDoAnList"></span>
+                    </div>
+
+                    <div class="pay-divider"></div>
+
+                    <div class="pay-info-row">
+                        <span class="p-label">Tiền vé</span>
+                        <span class="p-value">@String.Format("{0:N0}", ViewBag.TongVe) ₫</span>
+                    </div>
+                    <div class="pay-info-row">
+                        <span class="p-label">Tiền bắp nước</span>
+                        <span class="p-value">@String.Format("{0:N0}", ViewBag.TongDoAn) ₫</span>
+                    </div>
+
+                    <div class="pay-total-banner">
+                        <div>
+                            <span class="total-caption">Tổng số tiền thanh toán</span>
+                            <small class="total-sub">Đã bao gồm thuế VAT</small>
+                        </div>
+                        <strong class="total-amount">@String.Format("{0:N0}", ViewBag.TongThanhToan) ₫</strong>
+                    </div>
+                </div>
+            </div>
         </div>
-        <button class="btn_XacNhan" >Xác nhận</button>
+
+        <!-- Cột phải: Mã QR thanh toán -->
+        <div class="col-lg-5">
+            <div class="payment-card qr-card">
+                <div class="payment-card-head justify-content-center text-center">
+                    <div>
+                        <span class="pay-eyebrow">QR PAYMENT</span>
+                        <h3>Quét Mã QR Để Thanh Toán</h3>
+                    </div>
+                </div>
+
+                <div class="qr-body">
+                    <div class="qr-frame">
+                        <img src="@ViewBag.QRCode" class="qr-image" alt="QR Thanh toán" />
+                    </div>
+                    <p class="qr-note">
+                        <i class="bi bi-phone me-1"></i> Mở ứng dụng Ngân hàng hoặc Ví điện tử (MoMo, ZaloPay, VNPay) để quét mã thanh toán.
+                    </p>
+
+                    <button type="button" class="btn_XacNhan">
+                        <i class="bi bi-check-circle-fill"></i> Xác nhận đã thanh toán
+                    </button>
+                    <button type="button" class="btn-pay-back" onclick="window.history.back()">
+                        <i class="bi bi-arrow-left"></i> Quay lại chỉnh sửa
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
-$(".btn_XacNhan").click(function () {
-
-    if (!confirm("Bạn đã thanh toán xong chưa?")) return;
-
-    var doAnList = JSON.parse('@Html.Raw(ViewBag.DoAn)');
-
-    $.ajax({
-        url: "/DatVe/XacNhanThanhToan",
-        type: "POST",
-        contentType: "application/json; charset=utf-8",
-        data: JSON.stringify({
-            id: @ViewBag.IDSuatChieu,
-            gheChon: "@ViewBag.GheChon",
-            doAnList: doAnList,
-            tenDoAn: doAnList.map(x => x.tenDoAn).join(", "),
-            soLuong: doAnList.reduce((t, x) => t + x.soLuong, 0),
-            tongTien: "@ViewBag.TongThanhToan",
-            idTK: @ViewBag.ID_TK,
-        }),
-        success: function (res) {
-            if (res.success) {
-                alert("Thanh toán thành công!");
-                window.location.href = "/SCKH/SCKH";
-            } else {
-                alert("Lỗi: " + res.message);
+    $(function () {
+        try {
+            var doAnPreview = JSON.parse('@Html.Raw(ViewBag.DoAn)');
+            if (doAnPreview && doAnPreview.length > 0) {
+                var text = doAnPreview.map(function (x) { return x.tenDoAn + " (x" + x.soLuong + ")"; }).join(", ");
+                $("#txtDoAnList").text(text);
+                $("#rowDoAn").show();
             }
-        }
+        } catch (e) { }
     });
-});
 
+    $(".btn_XacNhan").click(function () {
+        if (!confirm("Bạn đã thanh toán xong chưa?")) return;
+
+        var doAnList = JSON.parse('@Html.Raw(ViewBag.DoAn)');
+
+        $.ajax({
+            url: "/DatVe/XacNhanThanhToan",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            data: JSON.stringify({
+                id: @ViewBag.IDSuatChieu,
+                gheChon: "@ViewBag.GheChon",
+                doAnList: doAnList,
+                tenDoAn: doAnList.map(x => x.tenDoAn).join(", "),
+                soLuong: doAnList.reduce((t, x) => t + x.soLuong, 0),
+                tongTien: "@ViewBag.TongThanhToan",
+                idTK: @ViewBag.ID_TK
+            }),
+            success: function (res) {
+                if (res.success) {
+                    alert("Thanh toán thành công!");
+                    window.location.href = "/SCKH/SCKH";
+                } else {
+                    alert("Lỗi: " + res.message);
+                }
+            }
+        });
+    });
 </script>
 
 <style>
-
-    .view_thanhtoan {
-        display: flex;
-        gap: 15px;
-        justify-content: center;
-        align-items: flex-start;
-        width: 100%;
+    .booking-container {
         max-width: 1200px;
-        margin: 24px auto;
-        box-sizing: border-box;
+        margin: 0 auto;
+        padding: 12px 24px 48px 24px;
     }
 
-
-    .table {
-        background: #fff;
-        border-radius: 10px;
-        box-shadow: 0 6px 18px rgba(15, 30, 40, 0.06);
-        border: 1px solid rgba(0,0,0,0.04);
+    .payment-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
         overflow: hidden;
+        box-shadow: var(--shadow-card);
     }
 
-
-    .left {
-        flex: 1.6;
-        min-width: 320px;
-        max-width: 780px;
+    .payment-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 26px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid var(--border-subtle);
     }
 
-    .right {
-        flex: 1;
-        min-width: 260px;
-        max-width: 420px;
-    }
-
-
-    .table-header {
-        text-align: center;
+    .pay-eyebrow {
+        font-size: 0.72rem;
         font-weight: 700;
-        padding: 20px 24px;
-        font-size: 18px;
-        border-bottom: 1px solid #f0f0f0;
-        background-color: aliceblue;
+        letter-spacing: 2px;
+        color: var(--accent-red);
+        display: block;
+        margin-bottom: 4px;
     }
 
-
-    .table-body {
-        padding: 18px 24px;
+    .payment-card-head h3 {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #fff;
     }
 
-    .table-body_tt {
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14);
+        color: var(--accent-green);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .payment-card-body {
+        padding: 24px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .pay-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        font-size: 0.95rem;
+    }
+
+    .p-label {
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .p-value {
+        color: #f8fafc;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .p-movie {
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .p-seats {
+        color: var(--accent-gold);
+        font-weight: 700;
+    }
+
+    .pay-divider {
+        border-top: 1px dashed rgba(255, 255, 255, 0.16);
+        margin: 4px 0;
+    }
+
+    .pay-total-banner {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 14px 0;
-        border-bottom: 1px dashed #eee;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px 20px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(229, 9, 20, 0.16), rgba(245, 197, 24, 0.08));
+        border: 1px solid rgba(229, 9, 20, 0.32);
+        margin-top: 6px;
     }
 
-        .table-body_tt .label {
-            color: black;
-            font-size: 14px;
-        }
+    .total-caption {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #fff;
+    }
 
-        .table-body_tt .value {
-            font-weight: 700;
-            color: #0b2a66;
-            font-size: 16px;
-            text-align: right;
-        }
+    .total-sub {
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+    }
 
-    .qr {
+    .total-amount {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--accent-gold);
+    }
+
+    /* QR Section */
+    .qr-body {
+        padding: 26px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
         align-items: center;
-        justify-content: center;
+        gap: 16px;
+    }
+
+    .qr-frame {
+        padding: 14px;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     }
 
     .qr-image {
-        width: 260px;
-        height: 260px;
+        width: 240px;
+        height: 240px;
         object-fit: contain;
+        display: block;
         border-radius: 8px;
-        background: #fff;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
-
     .qr-note {
-        font-size: 13px;
-        color: #6b7280;
+        font-size: 0.86rem;
+        color: var(--text-secondary);
         text-align: center;
+        line-height: 1.55;
+        margin: 0;
+        max-width: 320px;
     }
 
     .btn_XacNhan {
         width: 100%;
-        padding: 12px 0;
-        margin-top: 12px;
-        background: #0b57d0;
-        color: white;
-        font-size: 16px;
-        font-weight: bold;
+        padding: 14px 20px;
+        border-radius: 12px;
         border: none;
-        border-radius: 8px;
-        transition: 0.3s;
+        background: linear-gradient(135deg, #e50914, #b20710);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        box-shadow: var(--shadow-glow-red);
+        transition: all 0.25s ease;
     }
 
-        .btn_XacNhan:hover {
-            opacity: 0.5;
-            cursor: pointer;
-        }
+    .btn_XacNhan:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.12);
+    }
+
+    .btn-pay-back {
+        width: 100%;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-pay-back:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
 </style>
-
-

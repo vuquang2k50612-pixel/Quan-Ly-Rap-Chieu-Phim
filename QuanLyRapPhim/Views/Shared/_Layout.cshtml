@@ -1,154 +1,498 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - Huce Cinema</title>
 
+    <!-- Google Fonts: Be Vietnam Pro (tối ưu tiếng Việt) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
+    <!-- Bootstrap 5, Icons, FontAwesome, OwlCarousel -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
 
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
 
-</head>
-<body>
-    <header>
-        <nav>
-            <div id="the-logo" style="display:flex;align-items:center;gap:10px; width: 100%">
-                <img class="logo-image" src="@Url.Content("~/img/Logo.jpg")" alt="Logo Huce Cinema" style="height:45px;width:auto;" />
-                <p class="logo">Huce<span>Cinema</span></p>
-                <a href="@Url.Action("LichSuDatVe", "Profile")" class="btn-history">
-                    <i class="fa fa-ticket" aria-hidden="true"></i> Vé của tôi
-                </a>
-            </div>
-            <i class="fa fa-bars" id="menu"></i>
-
-            @*<ul id="menu-box">
-                    <li><a href="@Url.Action("TrangChuKhachHang", "TrangChuKhachHang")">Phim</a></li>
-                    <li><a href="#">Rạp chiếu phim</a></li>
-                    <li><a href="#">Đăng kí tài khoản</a></li>
-                    <li><a href="#">Đăng nhập</a></li>
-                </ul>*@
-        </nav>
-    </header>
-
-    <main>
-        @RenderBody()
-    </main>
-
-    <footer>
-        <div class="footer-main-row">
-            <div class="footer-left" style="display:flex; align-items:center; border-right: 1px solid #333333; padding-right: 40px; margin-right: 40px;">
-                <div class="footer-logo" style="display:flex; flex-direction:column; align-items:center;">
-                    <img src="~/img/Logo.jpg" alt="HUCE CINEMA Logo" style="width:50px; height:auto; background-color:white; margin-bottom: 5px;" />
-                    <p class="name" style="font-size:14px; color:white; margin:0;">HUCE CINEMA</p>
-                </div>
-            </div>
-
-            <div class="footer-content" style="display:flex; align-items:center;">
-                <h3 style="font-size:16px; font-weight:bold; margin:0 20px 0 0; color:white; text-transform:uppercase;">ĐANG PHÁT</h3>
-                <div class="film-list" style="display:flex; align-items:center;">
-                    <span style="margin-right:15px;"><a href="#" style="color:white; text-decoration:none;">AVENGERS ENDGAME</a></span>
-                    <span style="margin-right:15px;"><a href="#" style="color:white; text-decoration:none;">DUNE PART TWO</a></span>
-                    <span style="margin-right:15px;"><a href="#" style="color:white; text-decoration:none;">INSIDE OUT 2</a></span>
-                    <span style="margin-right:15px;"><a href="#" style="color:white; text-decoration:none;">TẤT CẢ CÁC PHIM</a></span>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom-row" style="padding-top:15px; margin-top:20px; border-top:1px solid #333333; width:100%; max-width:1200px; text-align:center;">
-            <a href="https://www.facebook.com/?locale=vi_VN" target="_blank"><i class="fa fa-facebook" style="font-size:24px; margin:0 10px; color:white;"></i></a>
-            <a href="https://www.youtube.com/?app=desktop&hl=vi" target="_blank"><i class="fa fa-youtube-play" style="font-size:24px; margin:0 10px; color:white;"></i></a>
-            <a href="https://www.instagram.com/" target="_blank"><i class="fa fa-instagram" style="font-size:24px; margin:0 10px; color:white;"></i></a>
-        </div>
-    </footer>
-
     <style>
-        /* CSS FIX CẤU TRÚC LAYOUT */
-        .btn-history {
-            background-color: #e74c3c;
-            color: white !important;
-            padding: 8px 15px;
-            border-radius: 20px;
+        :root {
+            --bg-primary: #0a0b10;
+            --bg-secondary: #121521;
+            --bg-card: #171b2b;
+            --bg-card-hover: #1e2438;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-bright: rgba(255, 255, 255, 0.16);
+            --accent-red: #e50914;
+            --accent-red-hover: #ff1f2c;
+            --accent-gold: #f5c518;
+            --accent-green: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-glow-red: 0 8px 28px rgba(229, 9, 20, 0.35);
+            --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        a {
             text-decoration: none;
-            font-weight: bold;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-            margin-right: 20px;
-            transition: all 0.3s ease;
+            color: inherit;
+        }
+
+        /* ===== NAVBAR ===== */
+        .hc-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 72px;
+            z-index: 1000;
+            background: rgba(10, 11, 16, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hc-header.scrolled {
+            background: rgba(10, 11, 16, 0.96);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hc-nav {
+            max-width: 1320px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .hc-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .hc-brand img {
+            height: 42px;
+            width: 42px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1.5px solid rgba(229, 9, 20, 0.6);
+            box-shadow: 0 0 14px rgba(229, 9, 20, 0.25);
+        }
+
+        .hc-brand-text {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #fff;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .hc-brand-text span {
+            color: var(--accent-red);
+        }
+
+        .hc-nav-links {
             display: flex;
             align-items: center;
             gap: 8px;
-            border: 1px solid #e74c3c;
-        }
-
-        body {
+            list-style: none;
             margin: 0;
             padding: 0;
         }
 
+        .hc-nav-links a {
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
 
+        .hc-nav-links a:hover,
+        .hc-nav-links a.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
 
-        header {
-            background-color: black;
+        .hc-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-hc-ticket {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #e50914, #b20710);
+            color: #fff !important;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: none;
+            box-shadow: var(--shadow-glow-red);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-hc-ticket:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 10px 30px rgba(229, 9, 20, 0.5);
+        }
+
+        .btn-hc-user {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-bright);
+            color: #f8fafc !important;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-hc-user:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .hc-main {
+            flex: 1;
+            padding-top: 72px;
             width: 100%;
-            height: 60px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 100;
-            padding-top: 0;
         }
 
-            header nav {
-                position: relative;
-                z-index: 5;
-                height: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0 40px;
-            }
-
-        #menu-box {
-            font-family: 'Times New Roman';
+        /* ===== BOOKING STEPPER (dùng chung cho quy trình đặt vé) ===== */
+        .booking-stepper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            max-width: 780px;
+            margin: 24px auto 32px auto;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            box-shadow: var(--shadow-card);
         }
 
-            #menu-box li a {
-                color: aliceblue;
-                text-decoration: none;
-            }
-
-        main {
-            padding-top: 60px;
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
         }
 
+        .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-bright);
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: all 0.25s ease;
+        }
 
-        /* ⬅️ Bù đắp cho Navbar */
+        .step-item.completed {
+            color: var(--accent-green);
+        }
 
-        /* CSS Footer (Đảm bảo Footer luôn nằm dưới nội dung) */
-        footer {
-            background-color: #000000;
-            color: #ffffff;
-            padding: 30px 0 10px 0;
-            font-family: Arial, sans-serif;
+        .step-item.completed .step-num {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #052e16;
+        }
+
+        .step-item.active {
+            color: #fff;
+        }
+
+        .step-item.active .step-num {
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+            color: #fff;
+            box-shadow: 0 0 16px rgba(229, 9, 20, 0.6);
+        }
+
+        .step-divider {
+            flex: 1;
+            height: 2px;
+            min-width: 24px;
+            max-width: 60px;
+            margin: 0 12px;
+            background: var(--border-subtle);
+            border-radius: 2px;
+        }
+
+        .step-divider.done {
+            background: var(--accent-green);
+        }
+
+        /* ===== FOOTER ===== */
+        .hc-footer {
+            background: #07080c;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: 64px;
+            padding: 48px 24px 24px 24px;
+            color: var(--text-secondary);
+        }
+
+        .hc-footer-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr;
+            gap: 40px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .hc-footer-desc {
+            margin-top: 14px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: var(--text-secondary);
+            max-width: 360px;
+        }
+
+        .hc-footer-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 16px;
+        }
+
+        .hc-footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            width: 100%;
+            gap: 10px;
+            font-size: 0.9rem;
         }
 
-        .footer-main-row {
+        .hc-footer-links a {
+            color: var(--text-secondary);
+            transition: color 0.2s ease, transform 0.2s ease;
+            display: inline-block;
+        }
+
+        .hc-footer-links a:hover {
+            color: var(--accent-red);
+            transform: translateX(4px);
+        }
+
+        .hc-socials {
             display: flex;
-            justify-content: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .hc-socials a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            display: inline-flex;
             align-items: center;
-            width: 100%;
-            max-width: 1200px;
-            padding: 0 40px;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.05rem;
+            transition: all 0.25s ease;
+        }
+
+        .hc-socials a:hover {
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+            transform: translateY(-3px);
+        }
+
+        .hc-footer-bottom {
+            max-width: 1320px;
+            margin: 20px auto 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        @@media (max-width: 900px) {
+            .hc-nav {
+                padding: 0 16px;
+            }
+            .hc-nav-links {
+                display: none;
+            }
+            .hc-footer-inner {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+            .booking-stepper {
+                border-radius: 16px;
+                padding: 12px 14px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .step-divider {
+                display: none;
+            }
         }
     </style>
+</head>
+<body>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var tenTK = Session["TenTK"] as string;
+    }
+
+    <header class="hc-header" id="hcHeader">
+        <nav class="hc-nav">
+            <a href="@Url.Action("TrangChuKhachHang", "TrangChuKhachHang")" class="hc-brand">
+                <img src="@Url.Content("~/img/Logo.jpg")" alt="Logo Huce Cinema" />
+                <p class="hc-brand-text">HUCE<span>CINEMA</span></p>
+            </a>
+
+            <ul class="hc-nav-links">
+                <li>
+                    <a href="@Url.Action("TrangChuKhachHang", "TrangChuKhachHang")" class="@(currentController == "TrangChuKhachHang" ? "active" : "")">
+                        <i class="bi bi-house-door"></i> Trang chủ
+                    </a>
+                </li>
+                <li>
+                    <a href="@Url.Action("SCKH", "SCKH")" class="@(currentController == "SCKH" || currentController == "DatVe" ? "active" : "")">
+                        <i class="bi bi-calendar2-event"></i> Lịch chiếu & Đặt vé
+                    </a>
+                </li>
+            </ul>
+
+            <div class="hc-nav-actions">
+                <a href="@Url.Action("LichSuDatVe", "Profile")" class="btn-hc-ticket">
+                    <i class="bi bi-ticket-perforated"></i> Vé của tôi
+                </a>
+                @if (!string.IsNullOrEmpty(tenTK))
+                {
+                    <a href="@Url.Action("LichSuDatVe", "Profile")" class="btn-hc-user" title="Tài khoản của bạn">
+                        <i class="bi bi-person-circle"></i> @tenTK
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("DNKH", "DNKH")" class="btn-hc-user">
+                        <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                    </a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main class="hc-main">
+        @RenderBody()
+    </main>
+
+    <footer class="hc-footer">
+        <div class="hc-footer-inner">
+            <div>
+                <a href="@Url.Action("TrangChuKhachHang", "TrangChuKhachHang")" class="hc-brand">
+                    <img src="@Url.Content("~/img/Logo.jpg")" alt="HUCE CINEMA Logo" />
+                    <p class="hc-brand-text">HUCE<span>CINEMA</span></p>
+                </a>
+                <p class="hc-footer-desc">
+                    Trải nghiệm điện ảnh đỉnh cao với hệ thống âm thanh sống động, màn hình sắc nét và đặt vé trực tuyến nhanh chóng chỉ trong vài chạm.
+                </p>
+                <div class="hc-socials">
+                    <a href="https://www.facebook.com/?locale=vi_VN" target="_blank" aria-label="Facebook"><i class="fa fa-facebook"></i></a>
+                    <a href="https://www.youtube.com/?app=desktop&hl=vi" target="_blank" aria-label="YouTube"><i class="fa fa-youtube-play"></i></a>
+                    <a href="https://www.instagram.com/" target="_blank" aria-label="Instagram"><i class="fa fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="hc-footer-title">Khám phá</h4>
+                <ul class="hc-footer-links">
+                    <li><a href="@Url.Action("TrangChuKhachHang", "TrangChuKhachHang")">Trang chủ</a></li>
+                    <li><a href="@Url.Action("SCKH", "SCKH")">Phim đang chiếu & Lịch chiếu</a></li>
+                    <li><a href="@Url.Action("LichSuDatVe", "Profile")">Lịch sử đặt vé</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="hc-footer-title">Tài khoản</h4>
+                <ul class="hc-footer-links">
+                    <li><a href="@Url.Action("DNKH", "DNKH")">Đăng nhập khách hàng</a></li>
+                    <li><a href="@Url.Action("DKKH", "DKKH")">Đăng ký thành viên</a></li>
+                    <li><a href="@Url.Action("DangNhapNhanVien", "DangNhapNhanVien")">Cổng nhân viên</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="hc-footer-bottom">
+            <span>&copy; @DateTime.Now.Year Huce Cinema. All rights reserved.</span>
+            <span>Đặt vé trực tuyến 24/7 &bull; Hỗ trợ thanh toán QR</span>
+        </div>
+    </footer>
+
+    <script>
+        $(window).on('scroll', function () {
+            if ($(this).scrollTop() > 20) {
+                $('#hcHeader').addClass('scrolled');
+            } else {
+                $('#hcHeader').removeClass('scrolled');
+            }
+        });
+    </script>
 </body>
 </html>

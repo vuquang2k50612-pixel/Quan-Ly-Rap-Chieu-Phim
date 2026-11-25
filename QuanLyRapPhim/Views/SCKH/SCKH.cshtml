@@ -1,74 +1,145 @@
-﻿@{
-    ViewBag.Title = "SCKH";
+@{
+    ViewBag.Title = "Lịch Chiếu & Đặt Vé";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+<div class="sckh-container">
+    <!-- Thanh tiến trình đặt vé -->
+    <div class="booking-stepper">
+        <div class="step-item active">
+            <span class="step-num">1</span>
+            <span>Chọn suất chiếu</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-item">
+            <span class="step-num">2</span>
+            <span>Chọn ghế</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-item">
+            <span class="step-num">3</span>
+            <span>Bắp nước</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-item">
+            <span class="step-num">4</span>
+            <span>Thanh toán</span>
+        </div>
+    </div>
 
-<div class="container mt-4">
-    <h2 class="text-center text-white mb-5 display-4 fw-bold">PHIM ĐANG CHIẾU</h2>
+    <!-- Header danh sách phim -->
+    <div id="headerDanhSach" class="sckh-header">
+        <span class="sckh-eyebrow">SHOWTIMES</span>
+        <h2>Chọn Phim & Lịch Chiếu</h2>
+        <p>Chọn bộ phim bạn yêu thích để xem các khung giờ chiếu đang mở bán</p>
+    </div>
 
     <!-- Danh sách phim -->
-    <div class="row" id="danhSachPhim"></div>
+    <div class="row g-4" id="danhSachPhim">
+        <div class="col-12 text-center py-5 text-secondary">
+            <div class="spinner-border text-danger" role="status"></div>
+            <p class="mt-3">Đang tải danh sách phim...</p>
+        </div>
+    </div>
 
     <!-- Chi tiết phim và suất chiếu -->
-    <div id="chiTietVaSuat" class="mt-5" style="display:none;">
-        <div class="text-center mb-4">
-            <button id="btnQuayLai" class="btn btn-outline-light btn-lg mb-3">
-                Quay lại danh sách phim
+    <div id="chiTietVaSuat" style="display:none;">
+        <div class="mb-4">
+            <button id="btnQuayLai" class="btn-back-list">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách phim
             </button>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-lg-4 text-center">
-                <img id="anhPhimLon" src="" class="img-fluid rounded-3 shadow-lg"
-                     style="max-height:550px; object-fit:cover;">
-                <h3 id="tenPhimLon" class="text-white mt-3 fw-bold fs-1"></h3>
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-4">
+                <div class="selected-movie-panel">
+                    <div class="selected-poster-box">
+                        <img id="anhPhimLon" src="" alt="Poster phim" onerror="this.onerror=null; this.src='/img/Ảnh Trống.png';" />
+                    </div>
+                    <h3 id="tenPhimLon" class="selected-movie-title"></h3>
+                    <div class="selected-movie-meta">
+                        <span id="theLoaiPhimLon" class="meta-pill"></span>
+                        <span id="thoiLuongPhimLon" class="meta-pill meta-gold"></span>
+                    </div>
+                </div>
             </div>
 
             <div class="col-lg-8">
-                <h3 class="text-white text-center mb-4 fw-bold">CHỌN SUẤT CHIẾU</h3>
-                <div id="dsSuatChieu" class="row"></div>
+                <div class="showtimes-panel">
+                    <div class="showtimes-panel-head">
+                        <h3><i class="bi bi-calendar2-week text-danger me-2"></i>Chọn Suất Chiếu</h3>
+                        <span class="showtimes-hint">Nhấn vào suất chiếu để chọn ghế ngồi</span>
+                    </div>
+                    <div id="dsSuatChieu" class="row g-3"></div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
     $(function () {
-
         // 1. Lấy danh sách phim
         $.get('/DSP/LayDSP', function (res) {
+            if (res === "DSP rỗng") {
+                $('#danhSachPhim').html('<div class="col-12 text-center py-5 text-secondary"><h5>Hiện chưa có phim nào đang chiếu.</h5></div>');
+                return;
+            }
             var list = JSON.parse(res);
             var html = '';
             $.each(list, function (i, p) {
                 var imgSrc = '/img/' + p.TenPhim + '.jpg';
+                var theLoai = p.TheLoai || 'Phim chiếu rạp';
+                var thoiLuong = p.ThoiLuong ? (p.ThoiLuong + ' phút') : '';
                 html += `
-                <div class="col-md-3 mb-4">
-                    <div class="movie-card text-center" data-id="${p.ID_Phim}"
-                         data-ten="${p.TenPhim}" data-img="${imgSrc}">
-                        <img src="${imgSrc}" class="movie-img" alt="${p.TenPhim}">
-                        <div class="movie-title mt-2">${p.TenPhim}</div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="movie-card-sckh" data-id="${p.ID_Phim}"
+                         data-ten="${p.TenPhim}" data-img="${imgSrc}"
+                         data-theloai="${theLoai}" data-thoiluong="${thoiLuong}">
+                        <div class="sckh-poster-wrap">
+                            <img src="${imgSrc}" class="movie-img" alt="${p.TenPhim}" onerror="this.onerror=null; this.src='/img/Ảnh Trống.png';">
+                            ${thoiLuong ? `<span class="sckh-duration">${thoiLuong}</span>` : ''}
+                            <div class="sckh-poster-hover">
+                                <span class="sckh-hover-btn"><i class="bi bi-clock"></i> Xem suất chiếu</span>
+                            </div>
+                        </div>
+                        <div class="sckh-card-body">
+                            <div class="movie-title" title="${p.TenPhim}">${p.TenPhim}</div>
+                            <div class="movie-genre-sub">${theLoai}</div>
+                        </div>
                     </div>
                 </div>`;
             });
             $('#danhSachPhim').html(html);
+
+            // Nếu được chuyển từ trang chủ kèm idPhim thì tự động mở suất chiếu của phim đó
+            var selectedIdPhim = new URLSearchParams(window.location.search).get('idPhim');
+            if (selectedIdPhim) {
+                var targetCard = $('.movie-card-sckh[data-id="' + selectedIdPhim + '"]');
+                if (targetCard.length > 0) {
+                    targetCard.trigger('click');
+                }
+            }
         });
 
         // 2. Khi click vào phim
-        $(document).on('click', '.movie-card', function () {
+        $(document).on('click', '.movie-card-sckh', function () {
             var card = $(this);
             var id = card.data('id');
             var ten = card.data('ten');
             var img = card.data('img');
+            var theLoai = card.data('theloai');
+            var thoiLuong = card.data('thoiluong');
 
-            // Hiển thị chi tiết phim
             $('#anhPhimLon').attr('src', img);
             $('#tenPhimLon').text(ten);
+            $('#theLoaiPhimLon').text(theLoai).toggle(!!theLoai);
+            $('#thoiLuongPhimLon').text(thoiLuong).toggle(!!thoiLuong);
+
+            $('#headerDanhSach').hide();
             $('#danhSachPhim').hide();
-            $('#chiTietVaSuat').fadeIn(600);
+            $('#chiTietVaSuat').fadeIn(350);
+            $('#dsSuatChieu').html('<div class="col-12 text-center py-4 text-secondary"><div class="spinner-border spinner-border-sm text-danger me-2"></div>Đang tải suất chiếu...</div>');
 
             // Lấy suất chiếu
             $.ajax({
@@ -79,15 +150,19 @@
                 success: function (response) {
                     var html = '';
                     if (!response.success || response.data.length === 0) {
-                        html = '<div class="col-12 text-center"><h4 class="text-white">Chưa có suất chiếu nào</h4></div>';
+                        html = `
+                            <div class="col-12">
+                                <div class="empty-showtime-box">
+                                    <i class="bi bi-calendar-x"></i>
+                                    <h5>Chưa có suất chiếu nào</h5>
+                                    <p>Phim này hiện chưa có lịch chiếu. Vui lòng chọn phim khác hoặc quay lại sau.</p>
+                                </div>
+                            </div>`;
                     } else {
                         $.each(response.data, function (i, sc) {
-
                             var dateObj = new Date(parseInt(sc.GioChieu.replace("/Date(", "").replace(")/", "")));
-
-                            // Ngày và giờ theo Việt Nam
                             var ngay = dateObj.toLocaleDateString('vi-VN', {
-                                weekday: 'long',
+                                weekday: 'short',
                                 day: '2-digit',
                                 month: '2-digit',
                                 year: 'numeric'
@@ -98,26 +173,26 @@
                             });
 
                             html += `
-    <div class="col-md-4 mb-3">
-        <div class="card bg-dark text-white border-warning h-100 text-center">
-            <div class="card-body">
-                <h5 class="text-warning">${gio}</h5>
-                <p class="fs-5">Ngày: ${ngay}</p>
-                <p class="fs-5">Phòng ${sc.ID_Phong}</p>
-                <p class="text-success fw-bold fs-4">${sc.Gia.toLocaleString('vi-VN')} ₫</p>
-                <button type="button" class="btn btn-danger btn-lg w-100 chon-ghe-btn"
-                        data-id="${sc.ID_SuatChieu || ''}">
-                    CHỌN GHẾ NGAY
-                </button>
-            </div>
-        </div>
-    </div>`;
+                            <div class="col-sm-6 col-xl-4">
+                                <div class="showtime-card">
+                                    <div class="showtime-top">
+                                        <span class="showtime-time">${gio}</span>
+                                        <span class="showtime-room"><i class="bi bi-door-open"></i> Phòng ${sc.ID_Phong}</span>
+                                    </div>
+                                    <div class="showtime-date"><i class="bi bi-calendar3 me-1"></i> ${ngay}</div>
+                                    <div class="showtime-price">${Number(sc.Gia).toLocaleString('vi-VN')} ₫</div>
+                                    <button type="button" class="btn-select-seat chon-ghe-btn" data-id="${sc.ID_SuatChieu || ''}">
+                                        <i class="bi bi-grid-3x3-gap-fill me-1"></i> Chọn ghế ngay
+                                    </button>
+                                </div>
+                            </div>`;
                         });
                     }
                     $('#dsSuatChieu').html(html);
                 },
                 error: function (err) {
                     console.error(err);
+                    $('#dsSuatChieu').html('<div class="col-12 text-center text-danger py-4">Không thể tải danh sách suất chiếu.</div>');
                 }
             });
         });
@@ -125,86 +200,347 @@
         // 3. Nút quay lại
         $('#btnQuayLai').click(function () {
             $('#chiTietVaSuat').hide();
-            $('#danhSachPhim').fadeIn(600);
+            $('#headerDanhSach').fadeIn(300);
+            $('#danhSachPhim').fadeIn(350);
             $('#dsSuatChieu').html('');
         });
 
-        // Bắt sự kiện bấm nút chọn ghế – AN TOÀN 100%
+        // 4. Chọn ghế
         $(document).on('click', '.chon-ghe-btn', function () {
             var id = $(this).data('id');
-
             if (!id || id === '' || id === 'null' || id === 'undefined') {
                 alert("Lỗi: Không lấy được ID suất chiếu! Vui lòng thử lại.");
-                console.error("ID suất chiếu bị null:", $(this).data());
                 return;
             }
-
-            // Chuyển hướng đúng 100%
             window.location.href = '/DatVe/ChonGhe/' + id;
         });
     });
 </script>
 
 <style>
-    body {
-        min-height: 100vh;
+    .sckh-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 12px 24px 48px 24px;
     }
 
-    .movie-card {
-        background: white;
-        border-radius: 20px;
-        padding: 15px;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    .sckh-header {
+        text-align: center;
+        margin-bottom: 36px;
+    }
+
+    .sckh-eyebrow {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 2.2px;
+        color: var(--accent-red);
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .sckh-header h2 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #fff;
+        margin: 0 0 8px 0;
+    }
+
+    .sckh-header p {
+        color: var(--text-secondary);
+        margin: 0;
+        font-size: 0.96rem;
+    }
+
+    /* Movie Grid Card */
+    .movie-card-sckh {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        overflow: hidden;
         cursor: pointer;
-        transition: 0.4s;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
-        .movie-card:hover {
-            transform: translateY(-15px) scale(1.03);
-            box-shadow: 0 20px 40px rgba(255,0,0,0.4);
-        }
+    .movie-card-sckh:hover {
+        transform: translateY(-8px);
+        border-color: rgba(229, 9, 20, 0.55);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(229, 9, 20, 0.2);
+    }
+
+    .sckh-poster-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        overflow: hidden;
+        background: #0d0f17;
+    }
 
     .movie-img {
         width: 100%;
-        height: 420px;
+        height: 100%;
         object-fit: cover;
-        border-radius: 15px;
+        transition: transform 0.45s ease;
+    }
+
+    .movie-card-sckh:hover .movie-img {
+        transform: scale(1.07);
+    }
+
+    .sckh-duration {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: rgba(10, 11, 16, 0.8);
+        color: var(--accent-gold);
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .sckh-poster-hover {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 40%, rgba(10, 11, 16, 0.92) 100%);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 18px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .movie-card-sckh:hover .sckh-poster-hover {
+        opacity: 1;
+    }
+
+    .sckh-hover-btn {
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: var(--accent-red);
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        box-shadow: 0 6px 18px rgba(229, 9, 20, 0.5);
+    }
+
+    .sckh-card-body {
+        padding: 14px 16px 16px 16px;
     }
 
     .movie-title {
         font-weight: 700;
-        font-size: 1.3rem;
-        color: #333;
-        margin-top: 10px;
+        font-size: 1.02rem;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 4px;
     }
 
-    /* Container suất chiếu */
-    #dsSuatChieu .card {
-        border-radius: 15px;
-        transition: transform 0.3s, box-shadow 0.3s;
+    .movie-genre-sub {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Detail & Showtimes View */
+    .btn-back-list {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border-bright);
+        color: #f8fafc;
+        font-size: 0.9rem;
+        font-weight: 600;
         cursor: pointer;
+        transition: all 0.25s ease;
     }
 
-        #dsSuatChieu .card:hover {
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.7);
-        }
-
-    #dsSuatChieu .card-body h5 {
-        font-size: 1.2rem;
-        color: #ffc107;
-        margin-bottom: 10px;
+    .btn-back-list:hover {
+        background: rgba(255, 255, 255, 0.14);
+        transform: translateX(-3px);
     }
 
-    #dsSuatChieu .card-body p {
-        font-size: 1rem;
-        margin-bottom: 5px;
+    .selected-movie-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: var(--shadow-card);
     }
 
-    #dsSuatChieu .card-body .btn {
-        font-weight: bold;
-        padding: 10px 15px;
-        font-size: 1.1rem;
-        margin-top: 10px;
+    .selected-poster-box {
+        border-radius: 14px;
+        overflow: hidden;
+        aspect-ratio: 2 / 3;
+        background: #0d0f17;
+        margin-bottom: 16px;
+    }
+
+    .selected-poster-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .selected-movie-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #fff;
+        margin: 0 0 12px 0;
+    }
+
+    .selected-movie-meta {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .meta-pill {
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .meta-pill.meta-gold {
+        background: rgba(245, 197, 24, 0.14);
+        color: var(--accent-gold);
+    }
+
+    .showtimes-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: var(--shadow-card);
+    }
+
+    .showtimes-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-bottom: 18px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .showtimes-panel-head h3 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .showtimes-hint {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .showtime-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        transition: all 0.25s ease;
+    }
+
+    .showtime-card:hover {
+        border-color: rgba(245, 197, 24, 0.6);
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .showtime-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .showtime-time {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--accent-gold);
+        line-height: 1;
+    }
+
+    .showtime-room {
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .showtime-date {
+        font-size: 0.86rem;
+        color: var(--text-secondary);
+    }
+
+    .showtime-price {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--accent-green);
+        margin-top: auto;
+    }
+
+    .btn-select-seat {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, #e50914, #b20710);
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 4px;
+    }
+
+    .btn-select-seat:hover {
+        filter: brightness(1.12);
+        box-shadow: 0 8px 22px rgba(229, 9, 20, 0.45);
+    }
+
+    .empty-showtime-box {
+        text-align: center;
+        padding: 48px 20px;
+        color: var(--text-secondary);
+    }
+
+    .empty-showtime-box i {
+        font-size: 3rem;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .empty-showtime-box h5 {
+        color: #fff;
+        font-weight: 700;
+        margin-bottom: 6px;
     }
 </style>

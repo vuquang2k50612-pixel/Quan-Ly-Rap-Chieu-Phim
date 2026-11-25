@@ -1,49 +1,113 @@
-﻿@{
-    ViewBag.Title = "Chọn Đồ Ăn";
-    Layout = null;
+@{
+    ViewBag.Title = "Chọn Bắp Nước & Combo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2 class="title-page"><i class="bi bi-cup-straw fs-3"></i>Combo Ưu Đãi</h2>
-<div class="wrapper">
-    <div class="left">
-        <table id="tbl_show" class="table"></table>
+<div class="booking-container">
+    <!-- Thanh tiến trình đặt vé -->
+    <div class="booking-stepper">
+        <div class="step-item completed">
+            <span class="step-num"><i class="bi bi-check-lg"></i></span>
+            <span>Chọn suất chiếu</span>
+        </div>
+        <div class="step-divider done"></div>
+        <div class="step-item completed">
+            <span class="step-num"><i class="bi bi-check-lg"></i></span>
+            <span>Chọn ghế</span>
+        </div>
+        <div class="step-divider done"></div>
+        <div class="step-item active">
+            <span class="step-num">3</span>
+            <span>Bắp nước</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-item">
+            <span class="step-num">4</span>
+            <span>Thanh toán</span>
+        </div>
     </div>
-    <div class="right">
-        <div class="anhphim"></div>
-        <div class="tongTien">
-            <p><i class="bi bi-film"></i>  Tên phim:   <span class="tenphim"></span></p>
-            <p><i class="bi bi-alarm"></i>  Giờ chiếu:   <span class="giochieu"></span></p>
-            <p><i class="bi bi-display"></i>  Phòng chiếu:   <span class="phongchieu"></span></p>
-            <p><i class="bi bi-easel2"></i>  Ghế chọn:   <span class="ghechon"></span></p>
-            <p><i class="bi bi-tag"></i>  Thể loại:   <span class="theloai"></span></p>
-            <p><i class="bi bi-clock"></i>  Thời lượng:   <span class="thoiluong"></span></p>
-            <hr class="line" />
-            <div class="Tien">
-                Tiền vé: <span class="money" id="TienVe">0 VNĐ</span>
-            </div>
-            <div class="Tien">
-                Tổng tiền đồ ăn: <span class="money" id="TongTien">0 VNĐ</span>
-            </div>
-            <div class="Tien tongThanhToan">
-                Tổng thanh toán: <span class="money" id="TongThanhToan">0 VNĐ</span>
+
+    <div class="row g-4 align-items-start">
+        <!-- Cột trái: Danh sách combo đồ ăn -->
+        <div class="col-lg-8">
+            <div class="combo-panel">
+                <div class="combo-panel-head">
+                    <div>
+                        <span class="combo-eyebrow">FOOD & BEVERAGE</span>
+                        <h2><i class="bi bi-cup-straw text-danger me-2"></i>Combo Bắp Nước Ưu Đãi</h2>
+                    </div>
+                    <span class="combo-sub">Bạn có thể bỏ qua bước này nếu không mua thêm đồ ăn</span>
+                </div>
+
+                <div id="tbl_show" class="combo-list">
+                    <div class="text-center py-5 text-secondary">
+                        <div class="spinner-border text-danger" role="status"></div>
+                        <p class="mt-2 mb-0">Đang tải danh sách combo...</p>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="btn_bam">
-            <button id="btnQuaylai" class="btnQuayLai">QUAY LẠI</button>
-            <button id="btnTiepTuc" class="btn-next">TIẾP TỤC</button>
+
+        <!-- Cột phải: Tóm tắt đơn hàng -->
+        <div class="col-lg-4">
+            <div class="order-summary-card">
+                <div class="order-movie-top">
+                    <div class="anhphim"></div>
+                    <div class="order-movie-title-wrap">
+                        <span class="badge-ticket-type">VÉ XEM PHIM</span>
+                        <h4 class="tenphim">Đang tải...</h4>
+                        <span class="theloai-text"><i class="bi bi-tag me-1"></i><span class="theloai"></span></span>
+                        <span class="thoiluong-text"><i class="bi bi-clock me-1"></i><span class="thoiluong"></span></span>
+                    </div>
+                </div>
+
+                <div class="order-details-body">
+                    <div class="detail-line">
+                        <span><i class="bi bi-alarm"></i> Giờ chiếu</span>
+                        <strong class="giochieu"></strong>
+                    </div>
+                    <div class="detail-line">
+                        <span><i class="bi bi-display"></i> Phòng chiếu</span>
+                        <strong class="phongchieu"></strong>
+                    </div>
+                    <div class="detail-line">
+                        <span><i class="bi bi-grid-3x3-gap"></i> Ghế chọn</span>
+                        <strong class="ghechon text-warning"></strong>
+                    </div>
+
+                    <div class="ticket-perforation"></div>
+
+                    <div class="price-line">
+                        <span>Tiền vé</span>
+                        <span class="money" id="TienVe">0 VNĐ</span>
+                    </div>
+                    <div class="price-line">
+                        <span>Tiền bắp nước</span>
+                        <span class="money" id="TongTien">0 VNĐ</span>
+                    </div>
+                    <div class="price-total-box">
+                        <span>Tổng thanh toán</span>
+                        <strong class="money-total" id="TongThanhToan">0 VNĐ</strong>
+                    </div>
+                </div>
+
+                <div class="btn_bam">
+                    <button id="btnTiepTuc" class="btn-next">
+                        <span>Tiếp tục thanh toán</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                    <button id="btnQuaylai" class="btnQuayLai">
+                        <i class="bi bi-arrow-left"></i> Quay lại chọn ghế
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
-
     var dsDoAnTinhTien = [];
-
-    $(document).ready(function () {
-        loadDoAn();
-    })
+    var tongTienVe = 0;
 
     function loadDoAn() {
         $.ajax({
@@ -52,46 +116,75 @@
             success: function (response) {
                 var ds = JSON.parse(response);
                 dsDoAnTinhTien = ds;
-                var tbl = $("#tbl_show");
-                var html = "<thead><tr><th>Ảnh đồ ăn</th><th>Tên Combo</th><th>Giá</th><th>Mô tả</th><th> Số lượng</th></tr></thead><tbody>";
+                var container = $("#tbl_show");
+
+                if (!ds || ds.length === 0) {
+                    container.html('<div class="text-center py-5 text-secondary"><i class="bi bi-cup-straw fs-1 d-block mb-2"></i>Hiện chưa có combo đồ ăn nào.</div>');
+                    return;
+                }
+
+                var html = "";
                 ds.forEach(item => {
                     var img = "/img/" + item.TenDoAn + ".jpg";
-                    html += `<tr>
-                                      <td> <img src="${img}" style="width:100px;height:100px;object-fit:contain;border-radius:50%;"> </td>
-                                      <td> ${item.TenDoAn} </td>
-                                      <td> ${Number(item.Gia).toLocaleString("vi-VN")} VNĐ</td>
-                                      <td>${item.MoTa} </td>
-                                      <td>
-                                      <button class="btn_Tru" data-id="${item.ID}" > - </button>
-                                      <input type="text" value="0" id="sl_${item.ID}" class="sl" readonly>
-                                      <button class="btn_Cong" data-id="${item.ID}" > + </button>
-                                      </td>
-                                 </tr>`
+                    html += `
+                        <div class="combo-item-card">
+                            <div class="combo-img-wrap">
+                                <img src="${img}" alt="${item.TenDoAn}" onerror="this.onerror=null; this.src='/img/Ảnh Trống.png';" />
+                            </div>
+                            <div class="combo-info">
+                                <h5>${item.TenDoAn}</h5>
+                                <p class="combo-desc">${item.MoTa || 'Combo thơm ngon chuẩn rạp chiếu phim'}</p>
+                                <div class="combo-meta-row">
+                                    <span class="combo-price">${Number(item.Gia).toLocaleString("vi-VN")} ₫</span>
+                                    <span class="combo-stock">Còn ${item.SoLuong} phần</span>
+                                </div>
+                            </div>
+                            <div class="combo-qty">
+                                <button type="button" class="btn_Tru" data-id="${item.ID}" aria-label="Giảm">&minus;</button>
+                                <input type="text" value="0" id="sl_${item.ID}" class="sl" readonly />
+                                <button type="button" class="btn_Cong" data-id="${item.ID}" aria-label="Tăng">+</button>
+                            </div>
+                        </div>`;
                 });
-                html += "</tbody>";
-                tbl.html(html);
+                container.html(html);
             },
             error: function (err) {
                 console.log(err);
+                $("#tbl_show").html('<div class="text-center py-4 text-danger">Không thể tải danh sách đồ ăn.</div>');
             }
         });
+    }
 
+    function formatGioChieu(raw) {
+        if (!raw) return "";
+        var d = new Date(raw);
+        if (isNaN(d.getTime())) return raw;
+        return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " - " +
+               d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
     }
 
     $(document).ready(function () {
         var urlParams = new URLSearchParams(window.location.search);
         var gheChon = urlParams.get("ghe");
         var id = urlParams.get("id");
+        tongTienVe = Number(urlParams.get("tongVe")) || 0;
+
+        $("#TienVe").text(tongTienVe.toLocaleString("vi-VN") + " ₫");
+        $("#TongThanhToan").text(tongTienVe.toLocaleString("vi-VN") + " ₫");
+
+        loadDoAn();
+
         $.ajax({
             url: "/DatVe/LayChiTietPhim",
             type: "GET",
             data: { id: id },
             success: function (response) {
                 var phim = JSON.parse(response);
+                if (!phim) return;
                 var imgSrc = "/img/" + phim.TenPhim + ".jpg";
-                $(".anhphim").html(`<img src="${imgSrc}">`);
+                $(".anhphim").html(`<img src="${imgSrc}" alt="${phim.TenPhim}" onerror="this.onerror=null; this.src='/img/Ảnh Trống.png';">`);
                 $(".tenphim").text(phim.TenPhim);
-                $(".giochieu").text(phim.GioChieu);
+                $(".giochieu").text(formatGioChieu(phim.GioChieu));
                 $(".phongchieu").text(phim.TenPhong);
                 $(".ghechon").text(gheChon);
                 $(".theloai").text(phim.TheLoai);
@@ -100,64 +193,52 @@
             error: function (err) {
                 console.log(err);
             }
-        })
-
-    })
+        });
+    });
 
     $(document).on("click", ".btn_Tru", function () {
         var id = $(this).data("id");
         var sl_input = $("#sl_" + id);
-        var value = parseInt(sl_input.val());
+        var value = parseInt(sl_input.val()) || 0;
         if (value > 0) {
             sl_input.val(value - 1);
             tinhTongTienDoAn();
             tinhTongThanhToan();
         }
-    })
+    });
 
     $(document).on("click", ".btn_Cong", function () {
         var id = $(this).data("id");
         var sl_input = $("#sl_" + id);
-        var value = parseInt(sl_input.val());
+        var value = parseInt(sl_input.val()) || 0;
         var sanpham = dsDoAnTinhTien.find(o => o.ID == id);
-        if (value < sanpham.SoLuong) {
+        if (sanpham && value < sanpham.SoLuong) {
             sl_input.val(value + 1);
             tinhTongTienDoAn();
             tinhTongThanhToan();
-        }
-        else {
+        } else {
             alert("Số lượng đồ ăn không đủ!");
         }
-    })
-
-
-    $(document).ready(function () {
-        var urlParams = new URLSearchParams(window.location.search);
-        tongTienVe = Number(urlParams.get("tongVe"));
-        $("#TienVe").text(tongTienVe.toLocaleString("vi-VN") + " VNĐ");
-        loadDoAn();
-        tinhTongThanhToan();
     });
-
 
     function tinhTongTienDoAn() {
         var Tong = 0;
         dsDoAnTinhTien.forEach(item => {
-            var sl = parseInt($("#sl_" + item.ID).val());
-            Tong += sl * item.Gia
-        })
-        $("#TongTien").text(Tong.toLocaleString("vi-VN") + " " + "VNĐ");
+            var sl = parseInt($("#sl_" + item.ID).val()) || 0;
+            Tong += sl * item.Gia;
+        });
+        $("#TongTien").text(Tong.toLocaleString("vi-VN") + " ₫");
         return Tong;
     }
 
     function tinhTongThanhToan() {
         var tienDoAn = 0;
         dsDoAnTinhTien.forEach(item => {
-            var sl = parseInt($("#sl_" + item.ID).val());
-            tienDoAn += sl * item.Gia
-        })
+            var sl = parseInt($("#sl_" + item.ID).val()) || 0;
+            tienDoAn += sl * item.Gia;
+        });
         var tongThanhToan = tienDoAn + tongTienVe;
-        $("#TongThanhToan").text(tongThanhToan.toLocaleString("vi-VN") + " " + "VNĐ");
+        $("#TongThanhToan").text(tongThanhToan.toLocaleString("vi-VN") + " ₫");
     }
 
     $("#btnTiepTuc").click(function () {
@@ -165,7 +246,7 @@
         var id = urlParams.get("id");
         var ghe = urlParams.get("ghe");
         var tongVe = urlParams.get("tongVe");
-        var idTK = '@Session["ID_TK"]';
+        var idTK = '@(Session["ID_TK"] ?? 0)';
 
         var doAnChon = [];
         dsDoAnTinhTien.forEach(item => {
@@ -174,7 +255,7 @@
                 doAnChon.push({
                     id: item.ID,
                     soLuong: sl,
-                    tenDoAn: item.TenDoAn,
+                    tenDoAn: item.TenDoAn
                 });
             }
         });
@@ -187,181 +268,374 @@
 
     $("#btnQuaylai").click(function () {
         window.history.back();
-    })
-
+    });
 </script>
 
 <style>
-    .title-page {
-        font-size: 30px;
-        font-weight: 800;
-        margin-bottom: 20px;
-        margin-top: 20px;
-        margin-left: 80px;
-        opacity: 0.8;
+    .booking-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 12px 24px 48px 24px;
     }
 
-    #tbl_show {
-        width: 100%;
-        border-collapse: collapse;
-        border-radius: 10px;
-        background: #fff;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.09);
+    .combo-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: var(--shadow-card);
     }
 
-        #tbl_show thead {
-            background-color: #4da0ff;
-            color: white;
-        }
-
-            #tbl_show thead th {
-                padding: 12px;
-                font-size: 15px;
-                font-weight: 600;
-                border: none;
-                text-align: center;
-            }
-
-        #tbl_show tbody td {
-            padding: 11px 12px;
-            border-bottom: 1px solid #e9ecef;
-            font-size: 16px;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-    .btn-next, .btnQuaylai {
-        border: none;
-        background: #4da0ff;
-        color: white;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-size: 15px;
-        transition: 0.2s;
-        text-align: center;
-        width: 124px;
-        height: 37px;
-    }
-
-        .btn-next:hover, .btnQuayLai:hover {
-            opacity: 0.5;
-            cursor: pointer;
-        }
-
-    .btnQuaylai {
-        background: #6c757d;
-    }
-
-    .btn_bam {
+    .combo-panel-head {
         display: flex;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 20px;
-        margin-top: 25px;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 20px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid var(--border-subtle);
     }
 
-    .Tien {
-        font-size: 17px;
-        font-weight: bold;
-        color: red;
+    .combo-eyebrow {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--accent-red);
+        display: block;
+        margin-bottom: 4px;
     }
 
-    .tongThanhToan {
-        font-size: 19px;
+    .combo-panel-head h2 {
+        margin: 0;
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #fff;
     }
 
-    .money {
-        color: black;
+    .combo-sub {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
     }
 
-    .sl {
-        width: 30px;
-        background: none;
-        border: none;
-        text-align: center;
+    .combo-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .combo-item-card {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        transition: all 0.25s ease;
+    }
+
+    .combo-item-card:hover {
+        border-color: rgba(245, 197, 24, 0.4);
+        background: #161b2c;
+    }
+
+    .combo-img-wrap {
+        width: 88px;
+        height: 88px;
+        border-radius: 14px;
+        overflow: hidden;
+        flex-shrink: 0;
+        background: #0d0f17;
+        border: 1px solid var(--border-subtle);
+    }
+
+    .combo-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .combo-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .combo-info h5 {
+        margin: 0 0 6px 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .combo-desc {
+        margin: 0 0 10px 0;
+        font-size: 0.86rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+    }
+
+    .combo-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .combo-price {
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: var(--accent-gold);
+    }
+
+    .combo-stock {
+        font-size: 0.78rem;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14);
+        color: var(--accent-green);
+        font-weight: 600;
+    }
+
+    .combo-qty {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--bg-card);
+        padding: 6px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
     }
 
     .btn_Cong, .btn_Tru {
-        width: 25px;
-        height: 25px;
+        width: 34px;
+        height: 34px;
         border: none;
-        border-radius: 5px;
+        border-radius: 8px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
 
     .btn_Cong {
-        background-color: #4da0ff;
-        color: white;
+        background: var(--accent-red);
+        color: #fff;
+    }
+
+    .btn_Cong:hover {
+        filter: brightness(1.15);
     }
 
     .btn_Tru {
-        background: #c9c9c9;
-        color: black;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
     }
 
-        .btn_Cong:hover, .btn_Tru:hover {
-            cursor: pointer;
-            opacity: 0.6;
-        }
+    .btn_Tru:hover {
+        background: rgba(255, 255, 255, 0.18);
+    }
 
-    .wrapper {
+    .sl {
+        width: 34px;
+        text-align: center;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        outline: none;
+    }
+
+    /* Order Summary Card */
+    .order-summary-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+        position: sticky;
+        top: 92px;
+    }
+
+    .order-movie-top {
         display: flex;
-        justify-content: space-between;
-        gap: 20px;
+        gap: 16px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .anhphim {
+        width: 82px;
+        height: 118px;
+        border-radius: 10px;
+        overflow: hidden;
+        flex-shrink: 0;
+        background: #0d0f17;
+    }
+
+    .anhphim img {
         width: 100%;
-        font-family: 'Times New Roman';
+        height: 100%;
+        object-fit: cover;
     }
 
-    .left {
-        flex: 5;
-        margin-left: 80px;
-    }
-
-    .right {
-        flex: 1.5;
-        margin-right: 80px;
-        background: #f9f9f9;
-        border-radius: 5px;
-        border: 1px solid #ddd;
-        min-height: 300px;
+    .order-movie-title-wrap {
         display: flex;
         flex-direction: column;
+        gap: 5px;
+        min-width: 0;
     }
 
-    .tongTien {
+    .badge-ticket-type {
+        align-self: flex-start;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: rgba(229, 9, 20, 0.16);
+        color: #ff6b72;
+    }
+
+    .order-movie-title-wrap h4 {
+        margin: 2px 0;
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .theloai-text, .thoiluong-text {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+    }
+
+    .order-details-body {
+        padding: 20px;
         display: flex;
         flex-direction: column;
         gap: 12px;
-        margin-left: 15px;
     }
 
-        .tongTien p {
-            font-size: 15px;
-            margin: 0;
-            padding: 0;
-            color: #333;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-weight: bold;
-        }
-
-    .anhphim {
+    .detail-line {
         display: flex;
-        justify-content: center;
-        width: 100%;
-        margin-bottom: 20px;
-        margin-top: 20px;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.88rem;
     }
 
-        .anhphim img {
-            width: 180px;
-            height: 220px;
-            object-fit: contain;
-        }
+    .detail-line span {
+        color: var(--text-secondary);
+    }
 
-    .line {
-        border: 1px dashed #ccc;
-        margin: 8px 0px;
-        margin-right: 15px;
+    .detail-line strong {
+        color: #f8fafc;
+        text-align: right;
+    }
+
+    .ticket-perforation {
+        border-top: 1px dashed rgba(255, 255, 255, 0.16);
+        margin: 6px 0;
+    }
+
+    .price-line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+    }
+
+    .price-line .money {
+        color: #f8fafc;
+        font-weight: 600;
+    }
+
+    .price-total-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: rgba(229, 9, 20, 0.1);
+        border: 1px solid rgba(229, 9, 20, 0.28);
+        margin-top: 4px;
+    }
+
+    .price-total-box span {
+        font-weight: 600;
+        color: #e2e8f0;
+    }
+
+    .money-total {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--accent-gold);
+    }
+
+    .btn_bam {
+        padding: 0 20px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-next {
+        width: 100%;
+        padding: 13px 20px;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, #e50914, #b20710);
+        color: #fff;
+        font-size: 0.98rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        box-shadow: var(--shadow-glow-red);
+        transition: all 0.25s ease;
+    }
+
+    .btn-next:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.1);
+    }
+
+    .btnQuayLai {
+        width: 100%;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btnQuayLai:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
+
+    @@media (max-width: 600px) {
+        .combo-item-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .combo-qty {
+            align-self: flex-end;
+        }
     }
 </style>
