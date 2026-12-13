@@ -6,9 +6,11 @@ using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using QuanLyRapPhim.Security;
 
 namespace QuanLyRapPhim.Controllers
 {
+    [RbacAuthorize(Permissions.DoAnManage)]
     public class QuanLyDoAnController : Controller
     {
         private readonly DoAnService _doAnService = new DoAnService();

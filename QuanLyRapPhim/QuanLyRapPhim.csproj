@@ -122,6 +122,9 @@
     <Compile Include="Business\DoAnService.cs" />
     <Compile Include="Business\SuatChieuService.cs" />
     <Compile Include="Business\DatVeService.cs" />
+    <Compile Include="Security\RbacAuthorizeAttribute.cs" />
+    <Compile Include="Security\RbacService.cs" />
+    <Compile Include="Security\Permissions.cs" />
     <Compile Include="ViewModels\DoAnItem.cs" />
     <Compile Include="Controllers\DangNhapNhanVienController.cs" />
     <Compile Include="Controllers\DatVeController.cs" />
