@@ -4,11 +4,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using QuanLyRapPhim.Security;
 
-namespace QuanLyRapPhim.Controllers 
+namespace QuanLyRapPhim.Controllers
 {
+    [RbacAuthorize(Permissions.VeViewOwn)]
     public class ProfileController : Controller
     {
+        private readonly IRbacService _rbacService = new RbacService();
         // 1. Trang hiển thị Lịch sử đặt vé
         public ActionResult LichSuDatVe()
         {
@@ -26,7 +29,7 @@ namespace QuanLyRapPhim.Controllers
         }
 
         // 2. API lấy danh sách vé đã đặt của khách hàng
-        public JsonResult LayLichSuDatVe()
+        public JsonResult LayLichSuDatVe(int? targetIdTK = null)
         {
             try
             {
@@ -34,8 +37,15 @@ namespace QuanLyRapPhim.Controllers
                     return Json(new { success = false, message = "Hết phiên đăng nhập!" }, JsonRequestBehavior.AllowGet);
 
                 int idTK = Convert.ToInt32(Session["ID_TK"]);
+                int ownerId = targetIdTK ?? idTK;
+                string currentRole = Session["Role"] != null ? Session["Role"].ToString() : RoleNames.KhachHang;
+                if (!_rbacService.CanAccessOwnResource(idTK.ToString(), ownerId.ToString(), currentRole))
+                {
+                    Response.StatusCode = 403;
+                    return Json(new { success = false, message = "403 Forbidden: Ban chi duoc xem lich su ve cua chinh minh!" }, JsonRequestBehavior.AllowGet);
+                }
 
-                using (var db = new DataClasses1DataContext()) 
+                using (var db = new DataClasses1DataContext())
                 {
                     // Lấy dữ liệu từ DB
                     var rawData = (from v in db.Ves
@@ -43,7 +53,7 @@ namespace QuanLyRapPhim.Controllers
                                    join p in db.QLDanh_Sach_Phims on sc.ID_Phim equals p.ID_Phim
                                    join pc in db.Phong_Chieus on sc.ID_Phong equals pc.ID_Phong
                                    join g in db.Ghes on v.ID_Ghe equals g.ID_Ghe
-                                   where v.ID_TK == idTK
+                                   where v.ID_TK == ownerId
                                    orderby v.ID_Ve descending
                                    select new
                                    {

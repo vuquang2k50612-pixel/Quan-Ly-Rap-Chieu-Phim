@@ -6,9 +6,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
-
+using QuanLyRapPhim.Security;
 namespace QuanLyRapPhim.Controllers
 {
+    [RbacAuthorize(Permissions.NhanVienManage)]
     public class QLNVController : Controller
     {
         private readonly NhanVienService _nhanVienService = new NhanVienService();

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Mvc;
 using QuanLyRapPhim.Models;
+using QuanLyRapPhim.Security;
 
 namespace CINEMA_K68.Controllers
 {
@@ -46,6 +47,7 @@ namespace CINEMA_K68.Controllers
                     // Nếu đăng nhập đúng → lưu session
                     Session["TenTK"] = tk.TenTK;
                     Session["ID_TK"] = tk.ID_TK;
+                    Session["Role"] = RoleNames.KhachHang;
 
                     // Chuyển đến trang Home 
                     return RedirectToAction("TrangChuKhachHang", "TrangChuKhachHang");

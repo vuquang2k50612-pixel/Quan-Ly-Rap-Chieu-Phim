@@ -7,9 +7,12 @@ using System.Configuration;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using QuanLyRapPhim.Security;
+
 
 namespace QuanLyRapPhim.Controllers
 {
+    [RbacAuthorize(Permissions.SuatChieuManage)]
     public class SuatChieuController : Controller
     {
         private readonly SuatChieuService _suatChieuService = new SuatChieuService();
@@ -137,7 +140,7 @@ namespace QuanLyRapPhim.Controllers
         {
             return View(id);
         }
-
+        [AllowAnonymous]
         // Lấy danh sách ghế và trạng thái đã bán cho suất chiếu
         public string LayGhe(int id)
         {
