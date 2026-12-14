@@ -1,0 +1,74 @@
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # ==================== GIAI DOAN 1: CI (Build + Test) ====================
+  build-and-test:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai dat NuGet
+        uses: nuget/setup-nuget@v2
+
+      - name: Cai dat MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Khoi phuc thu vien (NuGet Restore)
+        run: nuget restore QuanLyRapPhim/packages.config -PackagesDirectory QuanLyRapPhim/packages
+
+      - name: Build ung dung ASP.NET MVC (.NET 4.7.2)
+        run: msbuild QuanLyRapPhim/QuanLyRapPhim.csproj /p:Configuration=Release
+
+      - name: Chay Unit Test (neu co project test)
+        shell: pwsh
+        run: |
+          $testProjects = Get-ChildItem -Recurse -Filter "*Tests.csproj"
+          if ($testProjects) {
+            foreach ($proj in $testProjects) {
+              dotnet test $proj.FullName --configuration Release --verbosity normal
+            }
+          } else {
+            Write-Host "Chua co project Unit Test, bo qua buoc test."
+          }
+
+  # ==================== GIAI DOAN 2: CD (Build & Push Docker Image) ====================
+  build-and-push-docker:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai dat NuGet
+        uses: nuget/setup-nuget@v2
+
+      - name: Cai dat MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Khoi phuc thu vien & Publish ra thu muc ./publish
+        run: |
+          nuget restore QuanLyRapPhim/packages.config -PackagesDirectory QuanLyRapPhim/packages
+          msbuild QuanLyRapPhim/QuanLyRapPhim.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=FileSystem /p:publishUrl=../publish
+
+      - name: Dang nhap Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build va Push Docker Image len Docker Hub
+        run: |
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/quanlyrapphim:latest -t ${{ secrets.DOCKERHUB_USERNAME }}/quanlyrapphim:${{ github.sha }} .
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/quanlyrapphim:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/quanlyrapphim:${{ github.sha }}

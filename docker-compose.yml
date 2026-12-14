@@ -1,0 +1,7 @@
+services:
+  web:
+    image: antonytaylorq/quanlyrapphim:latest
+    container_name: quanlyrapphim-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
