@@ -1,3 +1,4 @@
+[![CI-CD Pipeline](https://github.com/vuquang2k50612-pixel/Quan-Ly-Rap-Chieu-Phim/actions/workflows/ci.yml/badge.svg)](https://github.com/vuquang2k50612-pixel/Quan-Ly-Rap-Chieu-Phim/actions/workflows/ci.yml)
 # Hệ thống Quản lý Rạp chiếu phim
 
 Dự án Hệ thống quản lý và đặt vé rạp chiếu phim trực tuyến.
