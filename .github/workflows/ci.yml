@@ -35,6 +35,9 @@ jobs:
           if ($testProjects) {
             foreach ($proj in $testProjects) {
               dotnet test $proj.FullName --configuration Release --verbosity normal
+              if ($LASTEXITCODE -ne 0) {
+                exit $LASTEXITCODE
+              }
             }
           } else {
             Write-Host "Chua co project Unit Test, bo qua buoc test."

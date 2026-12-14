@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="QuanLyRapPhim.csproj" Id="07e45279-7440-4f89-9f03-17c146fcc57a" />
+  <Project Path="..\QuanLyRapPhim.Tests\QuanLyRapPhim.Tests.csproj" />
 </Solution>
