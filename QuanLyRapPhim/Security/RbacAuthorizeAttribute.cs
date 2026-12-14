@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
@@ -95,10 +95,6 @@ namespace QuanLyRapPhim.Security
 
             if (httpContext.Session["ID_TK"] != null)
                 return RoleNames.KhachHang;
-
-            var headerRole = httpContext.Request.Headers["X-Role"];
-            if (!string.IsNullOrWhiteSpace(headerRole))
-                return headerRole;
 
             return string.Empty;
         }

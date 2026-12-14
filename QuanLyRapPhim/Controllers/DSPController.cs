@@ -163,12 +163,11 @@ namespace CINEMA_K68.Controllers
                 db.SubmitChanges();
 
                 // Lưu ảnh poster vào thư mục ~/img/
-                if (AnhPhim != null && AnhPhim.ContentLength > 0)
+                if (AnhPhim != null && AnhPhim.ContentLength > 0 && Server != null)
                 {
-
-                    var fileName = phim.TenPhim + ".jpg";
-
-                    var path = System.IO.Path.Combine(System.Web.HttpContext.Current.Server.MapPath("~/img/"), fileName);
+                    var fileName = System.IO.Path.GetFileName(phim.TenPhim) + ".jpg";
+                    var path = System.IO.Path.Combine(Server.MapPath("~/img/"), fileName);
+                    AnhPhim.SaveAs(path);
                 }
 
                 return "Thêm phim thành công!";

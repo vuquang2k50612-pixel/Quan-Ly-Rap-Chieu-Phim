@@ -1,4 +1,3 @@
-﻿using QuanLyRapPhim.Models;
 using QuanLyRapPhim.Models;
 using System.Linq;
 
@@ -8,6 +7,15 @@ namespace QuanLyRapPhim.Business
     {
         public (bool Success, string Message) ThemDoAn(DataClasses1DataContext db, string ten, decimal gia, string mota, int soluong)
         {
+            if (string.IsNullOrWhiteSpace(ten))
+                return (false, "Tên đồ ăn không được để trống!");
+
+            if (gia < 0)
+                return (false, "Giá đồ ăn không hợp lệ!");
+
+            if (soluong < 0)
+                return (false, "Số lượng không hợp lệ!");
+
             var exist = db.QuanLyDoAns.Any(o => o.TenDoAn == ten);
             if (exist)
                 return (false, "Đồ ăn đã tồn tại!");
@@ -28,9 +36,21 @@ namespace QuanLyRapPhim.Business
 
         public (bool Success, string Message) CapNhatDoAn(DataClasses1DataContext db, int id, string ten, decimal gia, string mota, int soluong)
         {
+            if (string.IsNullOrWhiteSpace(ten))
+                return (false, "Tên đồ ăn không được để trống!");
+
+            if (gia < 0)
+                return (false, "Giá đồ ăn không hợp lệ!");
+
+            if (soluong < 0)
+                return (false, "Số lượng không hợp lệ!");
+
             var doAn = db.QuanLyDoAns.FirstOrDefault(o => o.ID == id);
             if (doAn == null)
                 return (false, "Không tìm thấy đồ ăn!");
+
+            if (db.QuanLyDoAns.Any(o => o.TenDoAn == ten && o.ID != id))
+                return (false, "Tên đồ ăn đã tồn tại!");
 
             doAn.TenDoAn = ten;
             doAn.Gia = gia;
