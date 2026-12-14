@@ -57,9 +57,11 @@ jobs:
         uses: microsoft/setup-msbuild@v2
 
       - name: Khoi phuc thu vien & Publish ra thu muc ./publish
+        shell: pwsh
         run: |
           nuget restore QuanLyRapPhim/packages.config -PackagesDirectory QuanLyRapPhim/packages
-          msbuild QuanLyRapPhim/QuanLyRapPhim.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=FileSystem /p:publishUrl=../publish
+          msbuild QuanLyRapPhim/QuanLyRapPhim.csproj /p:Configuration=Release /t:Build /t:ResolveReferences /t:_CopyWebApplication /p:WebProjectOutputDir="$PWD/publish" /p:OutDir="$PWD/publish/bin/"
+          Get-ChildItem ./publish
 
       - name: Dang nhap Docker Hub
         uses: docker/login-action@v3
