@@ -1,30 +1,59 @@
-﻿using QuanLyRapPhim.Models;
-using System.Linq;
+using QuanLyRapPhim.Business.Interfaces;
+using QuanLyRapPhim.Business.Repositories;
+using QuanLyRapPhim.Models;
+using System;
 
 namespace QuanLyRapPhim.Business
 {
-    public class NhanVienService
+    public class NhanVienService : INhanVienService
     {
-        public (bool Success, string Message) ThemNhanVien(DataClasses1DataContext db, NhanVien nv)
+        private readonly INhanVienRepository _repo;
+
+        public NhanVienService()
         {
-            if (db.NhanViens.Any(o => o.ID_NV == nv.ID_NV))
+        }
+
+        public NhanVienService(INhanVienRepository repo)
+        {
+            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+        }
+
+        private INhanVienRepository RequireRepo()
+        {
+            if (_repo == null)
+                throw new InvalidOperationException("Chưa khởi tạo INhanVienRepository cho NhanVienService.");
+            return _repo;
+        }
+
+        public (bool Success, string Message) ThemNhanVien(NhanVien nv)
+        {
+            if (nv == null)
+                throw new ArgumentNullException(nameof(nv));
+
+            var repo = RequireRepo();
+
+            if (repo.ExistsById(nv.ID_NV))
                 return (false, "Mã nhân viên đã tồn tại!");
 
-            if (db.NhanViens.Any(o => o.SDT == nv.SDT))
+            if (repo.ExistsBySdt(nv.SDT))
                 return (false, "Số điện thoại đã tồn tại!");
 
-            db.NhanViens.InsertOnSubmit(nv);
-            db.SubmitChanges();
+            repo.Add(nv);
+            repo.SaveChanges();
             return (true, "Thêm nhân viên thành công");
         }
 
-        public (bool Success, string Message) CapNhatNhanVien(DataClasses1DataContext db, NhanVien nvMoi)
+        public (bool Success, string Message) CapNhatNhanVien(NhanVien nvMoi)
         {
-            var nv = db.NhanViens.FirstOrDefault(o => o.ID_NV == nvMoi.ID_NV);
+            if (nvMoi == null)
+                throw new ArgumentNullException(nameof(nvMoi));
+
+            var repo = RequireRepo();
+            var nv = repo.GetById(nvMoi.ID_NV);
             if (nv == null)
                 return (false, "Không tìm thấy nhân viên!");
 
-            if (db.NhanViens.Any(o => o.SDT == nvMoi.SDT && o.ID_NV != nvMoi.ID_NV))
+            if (repo.ExistsBySdtExcludingId(nvMoi.SDT, nvMoi.ID_NV))
                 return (false, "Số điện thoại đã tồn tại!");
 
             nv.TenNV = nvMoi.TenNV;
@@ -37,19 +66,35 @@ namespace QuanLyRapPhim.Business
             nv.SDT = nvMoi.SDT;
             nv.Luong = nvMoi.Luong;
 
-            db.SubmitChanges();
+            repo.SaveChanges();
             return (true, "Cập nhật thông tin nhân viên thành công");
+        }
+
+        public (bool Success, string Message) XoaNhanVien(string id)
+        {
+            var repo = RequireRepo();
+            var nv = repo.GetById(id);
+            if (nv == null)
+                return (false, "Không tìm thấy nhân viên!");
+
+            repo.Delete(nv);
+            repo.SaveChanges();
+            return (true, "Xóa nhân viên thành công");
+        }
+
+        public (bool Success, string Message) ThemNhanVien(DataClasses1DataContext db, NhanVien nv)
+        {
+            return new NhanVienService(new NhanVienRepository(db)).ThemNhanVien(nv);
+        }
+
+        public (bool Success, string Message) CapNhatNhanVien(DataClasses1DataContext db, NhanVien nvMoi)
+        {
+            return new NhanVienService(new NhanVienRepository(db)).CapNhatNhanVien(nvMoi);
         }
 
         public (bool Success, string Message) XoaNhanVien(DataClasses1DataContext db, string id)
         {
-            var nv = db.NhanViens.FirstOrDefault(o => o.ID_NV == id);
-            if (nv == null)
-                return (false, "Không tìm thấy nhân viên!");
-
-            db.NhanViens.DeleteOnSubmit(nv);
-            db.SubmitChanges();
-            return (true, "Xóa nhân viên thành công");
+            return new NhanVienService(new NhanVienRepository(db)).XoaNhanVien(id);
         }
     }
 }

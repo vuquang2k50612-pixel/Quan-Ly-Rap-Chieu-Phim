@@ -1,3 +1,5 @@
+using QuanLyRapPhim.Business.Interfaces;
+using QuanLyRapPhim.Business.Repositories;
 using QuanLyRapPhim.Models;
 using QuanLyRapPhim.ViewModels;
 using System;
@@ -6,10 +8,27 @@ using System.Linq;
 
 namespace QuanLyRapPhim.Business
 {
-    public class DatVeService
+    public class DatVeService : IDatVeService
     {
+        private readonly IDatVeRepository _repo;
+
+        public DatVeService()
+        {
+        }
+
+        public DatVeService(IDatVeRepository repo)
+        {
+            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+        }
+
+        private IDatVeRepository RequireRepo()
+        {
+            if (_repo == null)
+                throw new InvalidOperationException("Chưa khởi tạo IDatVeRepository cho DatVeService.");
+            return _repo;
+        }
+
         public (bool Success, string Message) XacNhanThanhToan(
-            DataClasses1DataContext db,
             int id,
             string gheChon,
             string tenDoAn,
@@ -18,32 +37,25 @@ namespace QuanLyRapPhim.Business
             string tongTien,
             int idTK)
         {
-            var gheList = (gheChon ?? "").Split(',').Select(x => x.Trim()).Where(x => !string.IsNullOrEmpty(x)).ToList();
+            var gheList = (gheChon ?? string.Empty)
+                .Split(',')
+                .Select(x => x.Trim())
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Distinct()
+                .ToList();
+
             if (gheList.Count == 0)
                 return (false, "Vui lòng chọn ít nhất một ghế!");
 
-            var suat = db.SuatChieus.FirstOrDefault(s => s.ID_SuatChieu == id);
+            var repo = RequireRepo();
+            var suat = repo.GetSuatChieuById(id);
             if (suat == null)
                 return (false, "Không tìm thấy suất chiếu!");
 
-            int idPhong = suat.ID_Phong ?? 0;
+            int idPhong = suat.ID_Phong.HasValue ? suat.ID_Phong.Value : 0;
 
-            var gheIds = new List<(string SoGhe, int IdGhe)>();
-            foreach (var ghe in gheList)
-            {
-                var idGhe = db.Ghes
-                    .Where(g => g.So_Ghe == ghe && g.ID_Phong == idPhong)
-                    .Select(g => g.ID_Ghe)
-                    .FirstOrDefault();
-
-                if (idGhe <= 0)
-                    return (false, $"Ghế {ghe} không tồn tại trong phòng chiếu!");
-
-                gheIds.Add((ghe, idGhe));
-            }
-
-            // Kiểm tra tồn kho đồ ăn trước khi thay đổi dữ liệu trong DataContext
-            var doAnUpdates = new List<(QuanLyDoAn DoAn, int SoLuongMua)>();
+            // Kiểm tra tồn kho đồ ăn trước khi ghi vé để đảm bảo không thay đổi dữ liệu khi thiếu hàng
+            var doAnToUpdate = new List<(QuanLyDoAn DoAn, int SoLuongMua)>();
             if (doAnList != null)
             {
                 foreach (var item in doAnList)
@@ -51,22 +63,32 @@ namespace QuanLyRapPhim.Business
                     if (item.soLuong <= 0)
                         return (false, "Số lượng món ăn không hợp lệ!");
 
-                    var doAn = db.QuanLyDoAns.FirstOrDefault(d => d.ID == item.id);
+                    var doAn = repo.GetDoAnById(item.id);
                     if (doAn == null)
                         return (false, "Không tìm thấy món ăn!");
 
                     if (doAn.SoLuong < item.soLuong)
                         return (false, "Món ăn không đủ số lượng!");
 
-                    doAnUpdates.Add((doAn, item.soLuong));
+                    doAnToUpdate.Add((doAn, item.soLuong));
                 }
+            }
+
+            var gheIds = new List<(string SoGhe, int IdGhe)>();
+            foreach (var ghe in gheList)
+            {
+                var idGhe = repo.GetGheId(ghe, idPhong);
+                if (idGhe <= 0)
+                    return (false, $"Ghế {ghe} không tồn tại trong phòng chiếu!");
+
+                gheIds.Add((ghe, idGhe));
             }
 
             foreach (var gheItem in gheIds)
             {
-                if (!db.Ves.Any(v => v.ID_SuatChieu == id && v.ID_Ghe == gheItem.IdGhe))
+                if (!repo.HasTicketForSeat(id, gheItem.IdGhe))
                 {
-                    db.Ves.InsertOnSubmit(new Ve
+                    repo.AddVe(new Ve
                     {
                         ID_SuatChieu = id,
                         ID_Ghe = gheItem.IdGhe,
@@ -80,10 +102,10 @@ namespace QuanLyRapPhim.Business
                 }
             }
 
-            foreach (var entry in doAnUpdates)
+            foreach (var entry in doAnToUpdate)
             {
                 entry.DoAn.SoLuong -= entry.SoLuongMua;
-                if (entry.DoAn.SoLuong == 0)
+                if (entry.DoAn.SoLuong <= 0)
                 {
                     entry.DoAn.SoLuong = 0;
                     entry.DoAn.TrangThai = "Hết hàng";
@@ -94,8 +116,22 @@ namespace QuanLyRapPhim.Business
                 }
             }
 
-            db.SubmitChanges();
+            repo.SaveChanges();
             return (true, "Thanh toán thành công!");
+        }
+
+        public (bool Success, string Message) XacNhanThanhToan(
+            DataClasses1DataContext db,
+            int id,
+            string gheChon,
+            string tenDoAn,
+            int soLuong,
+            List<DoAnItem> doAnList,
+            string tongTien,
+            int idTK)
+        {
+            return new DatVeService(new DatVeRepository(db))
+                .XacNhanThanhToan(id, gheChon, tenDoAn, soLuong, doAnList, tongTien, idTK);
         }
     }
 }

@@ -118,6 +118,18 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Business\Interfaces\IDoAnRepository.cs" />
+    <Compile Include="Business\Interfaces\IDoAnService.cs" />
+    <Compile Include="Business\Interfaces\INhanVienRepository.cs" />
+    <Compile Include="Business\Interfaces\INhanVienService.cs" />
+    <Compile Include="Business\Interfaces\ISuatChieuRepository.cs" />
+    <Compile Include="Business\Interfaces\ISuatChieuService.cs" />
+    <Compile Include="Business\Interfaces\IDatVeRepository.cs" />
+    <Compile Include="Business\Interfaces\IDatVeService.cs" />
+    <Compile Include="Business\Repositories\DoAnRepository.cs" />
+    <Compile Include="Business\Repositories\NhanVienRepository.cs" />
+    <Compile Include="Business\Repositories\SuatChieuRepository.cs" />
+    <Compile Include="Business\Repositories\DatVeRepository.cs" />
     <Compile Include="Business\NhanVienService.cs" />
     <Compile Include="Business\DoAnService.cs" />
     <Compile Include="Business\SuatChieuService.cs" />
@@ -288,7 +300,7 @@
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
   </PropertyGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != '' and Exists('$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets')" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
     <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />

@@ -1,45 +1,66 @@
+using QuanLyRapPhim.Business.Interfaces;
+using QuanLyRapPhim.Business.Repositories;
 using QuanLyRapPhim.Models;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace QuanLyRapPhim.Business
 {
-    public class SuatChieuService
+    public class SuatChieuService : ISuatChieuService
     {
-        public bool KiemTraTrungGioChieu(DataClasses1DataContext db, int idPhim, int idPhong, DateTime gioChieu)
-        {
-            var thoiLuongMoi = db.QLDanh_Sach_Phims
-                              .Where(p => p.ID_Phim == idPhim)
-                              .Select(p => p.ThoiLuong)
-                              .FirstOrDefault() ?? 120;
+        private readonly ISuatChieuRepository _repo;
 
-            // Lấy danh sách suất chiếu của phòng kèm thời lượng từng phim về bộ nhớ để tính toán AddMinutes chính xác
-            var dsSuatChieu = (from s in db.SuatChieus
-                               join p in db.QLDanh_Sach_Phims on s.ID_Phim equals p.ID_Phim into phimGroup
-                               from p in phimGroup.DefaultIfEmpty()
-                               where s.ID_Phong == idPhong && s.GioChieu.HasValue
-                               select new
-                               {
-                                   GioChieu = s.GioChieu.Value,
-                                   ThoiLuong = p != null ? (p.ThoiLuong ?? 120) : 120
-                               }).ToList();
+        public SuatChieuService()
+        {
+        }
+
+        public SuatChieuService(ISuatChieuRepository repo)
+        {
+            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+        }
+
+        private ISuatChieuRepository RequireRepo()
+        {
+            if (_repo == null)
+                throw new InvalidOperationException("Chưa khởi tạo ISuatChieuRepository cho SuatChieuService.");
+            return _repo;
+        }
+
+        public bool KiemTraTrungGioChieu(int idPhim, int idPhong, DateTime gioChieu)
+        {
+            var repo = RequireRepo();
+            int thoiLuongMoi = repo.GetThoiLuongPhim(idPhim) ?? 120;
+            var dsSuatChieu = repo.GetSuatChieuByPhong(idPhong);
+
+            if (dsSuatChieu == null || dsSuatChieu.Count == 0)
+                return false;
 
             DateTime ketThucMoi = gioChieu.AddMinutes(thoiLuongMoi);
 
             return dsSuatChieu.Any(s =>
-                gioChieu < s.GioChieu.AddMinutes(s.ThoiLuong) &&
-                ketThucMoi > s.GioChieu);
+            {
+                if (!s.GioChieu.HasValue)
+                    return false;
+
+                int thoiLuongCu = (s.QLDanh_Sach_Phim != null && s.QLDanh_Sach_Phim.ThoiLuong.HasValue)
+                    ? s.QLDanh_Sach_Phim.ThoiLuong.Value
+                    : (s.ID_Phim.HasValue ? (repo.GetThoiLuongPhim(s.ID_Phim.Value) ?? 120) : 120);
+
+                DateTime ketThucCu = s.GioChieu.Value.AddMinutes(thoiLuongCu);
+                return gioChieu < ketThucCu && ketThucMoi > s.GioChieu.Value;
+            });
         }
 
-        public (bool Success, string Message) ThemSuatChieu(DataClasses1DataContext db, int idPhim, int idPhong, DateTime gioChieu, decimal gia)
+        public (bool Success, string Message) ThemSuatChieu(int idPhim, int idPhong, DateTime gioChieu, decimal gia)
         {
-            if (KiemTraTrungGioChieu(db, idPhim, idPhong, gioChieu))
-            {
-                return (false, "Suất chiếu bị trùng giờ trong cùng phòng chiếu!");
-            }
+            if (gia <= 0)
+                return (false, "Giá vé phải lớn hơn 0!");
 
-            SuatChieu sc = new SuatChieu
+            if (KiemTraTrungGioChieu(idPhim, idPhong, gioChieu))
+                return (false, "Suất chiếu bị trùng giờ trong cùng phòng chiếu!");
+
+            var repo = RequireRepo();
+            var sc = new SuatChieu
             {
                 ID_Phim = idPhim,
                 ID_Phong = idPhong,
@@ -47,24 +68,39 @@ namespace QuanLyRapPhim.Business
                 Gia = gia
             };
 
-            db.SuatChieus.InsertOnSubmit(sc);
-            db.SubmitChanges();
+            repo.Add(sc);
+            repo.SaveChanges();
             return (true, "Thêm suất chiếu thành công!");
+        }
+
+        public (bool Success, string Message) XoaSuatChieu(int id)
+        {
+            var repo = RequireRepo();
+            var sc = repo.GetById(id);
+            if (sc == null)
+                return (false, "Không tìm thấy suất chiếu!");
+
+            if (repo.HasTickets(id))
+                return (false, "Không thể xóa vì đã có khách đặt vé");
+
+            repo.Delete(sc);
+            repo.SaveChanges();
+            return (true, "Xóa suất chiếu thành công!");
+        }
+
+        public bool KiemTraTrungGioChieu(DataClasses1DataContext db, int idPhim, int idPhong, DateTime gioChieu)
+        {
+            return new SuatChieuService(new SuatChieuRepository(db)).KiemTraTrungGioChieu(idPhim, idPhong, gioChieu);
+        }
+
+        public (bool Success, string Message) ThemSuatChieu(DataClasses1DataContext db, int idPhim, int idPhong, DateTime gioChieu, decimal gia)
+        {
+            return new SuatChieuService(new SuatChieuRepository(db)).ThemSuatChieu(idPhim, idPhong, gioChieu, gia);
         }
 
         public (bool Success, string Message) XoaSuatChieu(DataClasses1DataContext db, int id)
         {
-            var sc = db.SuatChieus.FirstOrDefault(s => s.ID_SuatChieu == id);
-            if (sc == null)
-                return (false, "Không tìm thấy suất chiếu ");
-
-            bool daCoVe = db.Ves.Any(v => v.ID_SuatChieu == id);
-            if (daCoVe)
-                return (false, "Không thể xóa vì đã có khách đặt vé");
-
-            db.SuatChieus.DeleteOnSubmit(sc);
-            db.SubmitChanges();
-            return (true, "Xóa suất chiếu thành công!");
+            return new SuatChieuService(new SuatChieuRepository(db)).XoaSuatChieu(id);
         }
     }
 }

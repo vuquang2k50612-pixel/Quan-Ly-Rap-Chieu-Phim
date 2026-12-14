@@ -1,11 +1,31 @@
+using QuanLyRapPhim.Business.Interfaces;
+using QuanLyRapPhim.Business.Repositories;
 using QuanLyRapPhim.Models;
-using System.Linq;
+using System;
 
 namespace QuanLyRapPhim.Business
 {
-    public class DoAnService
+    public class DoAnService : IDoAnService
     {
-        public (bool Success, string Message) ThemDoAn(DataClasses1DataContext db, string ten, decimal gia, string mota, int soluong)
+        private readonly IDoAnRepository _repo;
+
+        public DoAnService()
+        {
+        }
+
+        public DoAnService(IDoAnRepository repo)
+        {
+            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+        }
+
+        private IDoAnRepository RequireRepo()
+        {
+            if (_repo == null)
+                throw new InvalidOperationException("Chưa khởi tạo IDoAnRepository cho DoAnService.");
+            return _repo;
+        }
+
+        public (bool Success, string Message) ThemDoAn(string ten, decimal gia, string mota, int soluong)
         {
             if (string.IsNullOrWhiteSpace(ten))
                 return (false, "Tên đồ ăn không được để trống!");
@@ -16,11 +36,11 @@ namespace QuanLyRapPhim.Business
             if (soluong < 0)
                 return (false, "Số lượng không hợp lệ!");
 
-            var exist = db.QuanLyDoAns.Any(o => o.TenDoAn == ten);
-            if (exist)
+            var repo = RequireRepo();
+            if (repo.ExistsByTen(ten))
                 return (false, "Đồ ăn đã tồn tại!");
 
-            QuanLyDoAn doAn = new QuanLyDoAn
+            var doAn = new QuanLyDoAn
             {
                 TenDoAn = ten,
                 Gia = gia,
@@ -29,12 +49,12 @@ namespace QuanLyRapPhim.Business
                 TrangThai = soluong > 0 ? "Còn hàng" : "Hết hàng"
             };
 
-            db.QuanLyDoAns.InsertOnSubmit(doAn);
-            db.SubmitChanges();
+            repo.Add(doAn);
+            repo.SaveChanges();
             return (true, "Thêm đồ ăn thành công");
         }
 
-        public (bool Success, string Message) CapNhatDoAn(DataClasses1DataContext db, int id, string ten, decimal gia, string mota, int soluong)
+        public (bool Success, string Message) CapNhatDoAn(int id, string ten, decimal gia, string mota, int soluong)
         {
             if (string.IsNullOrWhiteSpace(ten))
                 return (false, "Tên đồ ăn không được để trống!");
@@ -45,11 +65,12 @@ namespace QuanLyRapPhim.Business
             if (soluong < 0)
                 return (false, "Số lượng không hợp lệ!");
 
-            var doAn = db.QuanLyDoAns.FirstOrDefault(o => o.ID == id);
+            var repo = RequireRepo();
+            var doAn = repo.GetById(id);
             if (doAn == null)
                 return (false, "Không tìm thấy đồ ăn!");
 
-            if (db.QuanLyDoAns.Any(o => o.TenDoAn == ten && o.ID != id))
+            if (repo.ExistsByTenExcludingId(ten, id))
                 return (false, "Tên đồ ăn đã tồn tại!");
 
             doAn.TenDoAn = ten;
@@ -58,19 +79,35 @@ namespace QuanLyRapPhim.Business
             doAn.SoLuong = soluong;
             doAn.TrangThai = soluong > 0 ? "Còn hàng" : "Hết hàng";
 
-            db.SubmitChanges();
+            repo.SaveChanges();
             return (true, "Cập nhật đồ ăn thành công");
+        }
+
+        public (bool Success, string Message) XoaDoAn(int id)
+        {
+            var repo = RequireRepo();
+            var doAn = repo.GetById(id);
+            if (doAn == null)
+                return (false, "Không tìm thấy đồ ăn!");
+
+            repo.Delete(doAn);
+            repo.SaveChanges();
+            return (true, "Xóa đồ ăn thành công");
+        }
+
+        public (bool Success, string Message) ThemDoAn(DataClasses1DataContext db, string ten, decimal gia, string mota, int soluong)
+        {
+            return new DoAnService(new DoAnRepository(db)).ThemDoAn(ten, gia, mota, soluong);
+        }
+
+        public (bool Success, string Message) CapNhatDoAn(DataClasses1DataContext db, int id, string ten, decimal gia, string mota, int soluong)
+        {
+            return new DoAnService(new DoAnRepository(db)).CapNhatDoAn(id, ten, gia, mota, soluong);
         }
 
         public (bool Success, string Message) XoaDoAn(DataClasses1DataContext db, int id)
         {
-            var doAn = db.QuanLyDoAns.FirstOrDefault(o => o.ID == id);
-            if (doAn == null)
-                return (false, "Không tìm thấy đồ ăn!");
-
-            db.QuanLyDoAns.DeleteOnSubmit(doAn);
-            db.SubmitChanges();
-            return (true, "Xóa đồ ăn thành công");
+            return new DoAnService(new DoAnRepository(db)).XoaDoAn(id);
         }
     }
 }
